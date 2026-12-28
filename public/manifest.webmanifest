@@ -1,0 +1,16 @@
+{
+  "id": "/sanctuary-forge/",
+  "name": "Sanctuary Forge — Whirlwind Gear Comparator",
+  "short_name": "Sanctuary Forge",
+  "description": "Compare Diablo IV Whirlwind gear and measured DPS.",
+  "start_url": "/sanctuary-forge/",
+  "scope": "/sanctuary-forge/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#11100e",
+  "background_color": "#11100e",
+  "icons": [
+    { "src": "/sanctuary-forge/icons/forge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/sanctuary-forge/icons/forge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

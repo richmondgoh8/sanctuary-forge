@@ -19,13 +19,14 @@
 
 ## M4 — Release verification
 - [x] `npm ci` — passed
-- [x] `npm run typecheck` — passed
-- [x] `npm run lint` — passed
-- [x] `npm test` — 9 passed
-- [x] `npm run build` — passed
-- [ ] 320px/mobile and keyboard review — not completed in a real browser.
-- [x] Nested path smoke: HTML, JS, CSS, OCR worker, English data all responded; engine invalid states tested
-- [ ] Final product README and source notices
+- [x] `npm ci` — passed on Node 22.24.0 using `.nvmrc` (lockfile installed 244 packages)
+- [x] `npm run typecheck` — passed on Node 22.24.0
+- [x] `npm run lint` — passed on Node 22.24.0
+- [x] `npm test` — 12 passed (engine and tooltip parser) on Node 22.24.0
+- [x] `npm run build` — passed on Node 22.24.0
+- [ ] Mobile and keyboard review — Browser visual review passed at 1280×900, 320×900, and Galaxy S24 Ultra-sized 412×915 DPR 3 (`npm run visual:review`, exit 0; clipboard image OCR, equipped-item switching, PWA manifest/service worker, offline reload, no browser errors or horizontal overflow). Keyboard review remains pending.
+- [x] Nested path smoke: HTML, JS, CSS, manifest, service worker, 192/512 icons, OCR worker, and English data returned HTTP 200 from production preview; production dependency audit found 0 vulnerabilities
+- [x] Final product README and source notices
 
 ## M5 — Publish
 - [x] Verified owner `richmondgoh8`; repository was absent before creation.

@@ -8,9 +8,11 @@ export type DamageInputs = {
   vulnerableOnlyGlobal: number | null; otherGlobal: number | null;
   ramaladni: boolean; ramaladniRoll: number | null; currentFury: number | null; maxFury: number | null;
   weaponDamage: number | null; physicalBonus: number | null;
+  closeDamage?: number | null; eliteDamage?: number | null; healthyDamage?: number | null; fortifiedDamage?: number | null; berserkingDamage?: number | null;
+  weaponSpeed?: number | null; attackSpeedBonus?: number | null; furyRegen?: number | null; furyGeneration?: number | null; furyOnKill?: number | null;
 };
-export type Candidate = { id: string; name: string; slot: string; removed: Partial<Record<keyof DamageInputs, number>>; gained: Partial<Record<keyof DamageInputs, number>>; replace: Partial<DamageInputs>; };
-export type Scenario = { fullFury: boolean };
+export type Candidate = { id: string; name: string; slot: string; reviewed?: boolean; observedHitsPerSecond?: number | null; removed: Partial<Record<keyof DamageInputs, number>>; gained: Partial<Record<keyof DamageInputs, number>>; replace: Partial<DamageInputs>; };
+export type Scenario = { fullFury: boolean; close?: boolean; elite?: boolean; healthy?: boolean; fortified?: boolean; berserking?: boolean; physical?: boolean };
 export type Outcome = { status: 'complete'; change: number; index: number; breakdown: Record<string, number>; absoluteHit?: number } | { status: 'incomplete' | 'invalid'; reasons: string[] };
 const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
 const positive = (n: unknown): n is number => finite(n) && n > 0;
@@ -33,9 +35,10 @@ export function rankFactor(rank: number, mode: RankMode, coefficient?: number | 
   if (mode === 'measured') return positive(coefficient) ? coefficient : null;
   return 1 + 0.1 * (rank - 1) + 0.05 * Math.floor(rank / 5);
 }
-export function expectation(x: DamageInputs): number {
+export function expectation(x: DamageInputs, scenario: Scenario = {fullFury:false}): number {
   const c = (x.critChance ?? 0) / 100, v = (x.vulnerableUptime ?? 0) / 100;
-  const A = 1 + (x.otherAdditive ?? 0) / 100, C = (x.critAdditive ?? 0) / 100, V = (x.vulnerableAdditive ?? 0) / 100;
+  const contextualAdditive=(scenario.close?x.closeDamage??0:0)+(scenario.elite?x.eliteDamage??0:0)+(scenario.healthy?x.healthyDamage??0:0)+(scenario.fortified?x.fortifiedDamage??0:0)+(scenario.berserking?x.berserkingDamage??0:0)+(scenario.physical?x.physicalBonus??0:0);
+  const A = 1 + ((x.otherAdditive ?? 0)+contextualAdditive) / 100, C = (x.critAdditive ?? 0) / 100, V = (x.vulnerableAdditive ?? 0) / 100;
   const Pc = 1 + (x.critGearPool ?? 0) / 100, Pv = 1 + (x.vulnerableGearPool ?? 0) / 100;
   const Mc = (x.critBase ?? 1.5) * (x.critOnlyGlobal ?? 1), Mv = (x.vulnerableBase ?? 1.2) * (x.vulnerableOnlyGlobal ?? 1);
   return (1-c)*(1-v)*A + c*(1-v)*(A+C)*Mc*Pc + (1-c)*v*(A+V)*Mv*Pv + c*v*(A+C+V)*Mc*Pc*Mv*Pv;
@@ -48,7 +51,7 @@ function adjusted(b: DamageInputs, c: Candidate): DamageInputs {
   }
   for (const key of Object.keys(c.gained) as (keyof DamageInputs)[]) {
     const old = out[key], add = c.gained[key];
-    if (typeof old === 'number' && typeof add === 'number') (out[key] as number) = old + add;
+    if (typeof add === 'number') (out[key] as number) = (typeof old === 'number' ? old : 0) + add;
   }
   return { ...out, ...c.replace };
 }
@@ -63,12 +66,12 @@ export function compare(baseline: DamageInputs, candidate: Candidate, scenario: 
   const bFury = scenario.fullFury ? baseline.maxFury! : baseline.currentFury!;
   const cFury = scenario.fullFury ? cand.maxFury! : (candidate.replace.currentFury ?? Math.min(baseline.currentFury!, cand.maxFury!));
   const ram = (x: DamageInputs, fury: number) => x.ramaladni ? 1 + fury * x.ramaladniRoll! / 100 : 1;
-  const common = (x: DamageInputs, fury: number) => (1+x.strength!/1250) * ram(x,fury) * (1+x.gearPool!/100) * x.otherGlobal! * expectation(x);
+  const common = (x: DamageInputs, fury: number) => (1+x.strength!/1250) * ram(x,fury) * (1+x.gearPool!/100) * x.otherGlobal! * expectation(x,scenario);
   const b = common(baseline,bFury), c = common(cand,cFury);
   const weaponRatio = baseline.weaponDamage && cand.weaponDamage ? cand.weaponDamage / baseline.weaponDamage : 1;
   const ratio = (cRank / bRank) * (c / b) * weaponRatio;
   if (!positive(b) || !positive(c) || !finite(ratio)) return {status:'invalid',reasons:['Resulting damage index must be finite and positive']};
-  const breakdown = { rank: cRank/bRank, strength: (1+cand.strength!/1250)/(1+baseline.strength!/1250), ramaladni: ram(cand,cFury)/ram(baseline,bFury), gearPool:(1+cand.gearPool!/100)/(1+baseline.gearPool!/100), otherGlobal:cand.otherGlobal!/baseline.otherGlobal!, expectation:expectation(cand)/expectation(baseline), weapon:weaponRatio };
+  const breakdown = { rank: cRank/bRank, strength: (1+cand.strength!/1250)/(1+baseline.strength!/1250), ramaladni: ram(cand,cFury)/ram(baseline,bFury), gearPool:(1+cand.gearPool!/100)/(1+baseline.gearPool!/100), otherGlobal:cand.otherGlobal!/baseline.otherGlobal!, expectation:expectation(cand,scenario)/expectation(baseline,scenario), weapon:weaponRatio };
   const absoluteHit = cand.coefficient && cand.weaponDamage ? cand.weaponDamage * cand.coefficient/100 * common(cand,cFury) : undefined;
   return {status:'complete',change:100*(ratio-1),index:b*ratio,breakdown,absoluteHit};
 }
