@@ -132,7 +132,7 @@ try {
       await page.getByLabel('Ramaladni roll (0 if unused)').fill('0.65');
       await page.getByLabel('Maximum Fury').fill('533');
       await page.getByLabel('Strength').fill('100');
-      await page.getByLabel('Base bludgeoning weapon damage').fill('400');
+      await page.getByLabel('Average weapon damage per hit').fill('400');
       await page.getByLabel('Critical Strike Damage').fill('10');
       await page.getByText('More damage factors', { exact: true }).click();
       await page.getByLabel('Rank mode').selectOption('measured');

@@ -34,4 +34,30 @@ describe('item tooltip parser',()=>{
     expect(proposals[0].value).toBe(5.5);
     expect(proposals[5].line).toBe('Not a known affix');
   });
+  it('reads the full Ramaladni tooltip OCR, including wrapped power and weapon values',()=>{
+    const proposals=parseTooltip([
+      "RAMALADNI'S MAGNUM",
+      '@®PUS',
+      'Ancestral Unique Sword $ i',
+      '900 Item Power',
+      '1,879 Damage Per Second',
+      '{-0[1,393 - 2,023] Damage per Hit',
+      '| 01.10 Attacks per Second (Fast)',
+      '4 +138 Weapon Damage',
+      '+ +162 Strength',
+      '3* +25 Maximum Resource',
+      '* x31% Critical Strike Damage',
+      'Multiplier',
+      '+ Skills deal 0.45%]x] [0.35 - 0.50]%',
+      'increased damage per point of Fury',
+      'you have, but 7% Fury Drains per',
+      'second while in combat.',
+      'CC Empty Socket',
+    ].join('\n'));
+    const recognized=proposals.filter(p=>p.field).map(p=>[p.field,p.value]);
+    expect(recognized).toEqual([
+      ['weaponDamage',1708],['weaponSpeed',1.1],['strength',162],['maxFury',25],['critGearPool',31],['ramaladniRoll',0.45],
+    ]);
+    expect(proposals.find(p=>p.line.includes('+138 Weapon Damage'))?.unit).toBe('included in damage-per-hit range');
+  });
 });

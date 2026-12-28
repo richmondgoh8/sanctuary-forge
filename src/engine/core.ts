@@ -53,7 +53,9 @@ function adjusted(b: DamageInputs, c: Candidate): DamageInputs {
     const old = out[key], add = c.gained[key];
     if (typeof add === 'number') (out[key] as number) = (typeof old === 'number' ? old : 0) + add;
   }
-  return { ...out, ...c.replace };
+  const result = { ...out, ...c.replace };
+  if ('ramaladniRoll' in c.removed || 'ramaladniRoll' in c.gained || 'ramaladniRoll' in c.replace) result.ramaladni = (result.ramaladniRoll ?? 0) > 0;
+  return result;
 }
 export function compare(baseline: DamageInputs, candidate: Candidate, scenario: Scenario = {fullFury:false}): Outcome {
   const cand = adjusted(baseline, candidate);
