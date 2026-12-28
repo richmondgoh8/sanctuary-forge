@@ -38,4 +38,4 @@ See [PRD.md](PRD.md) for the dated evidence registry, exact URLs, calibration re
 
 ## Site
 
-Pending successful repository publication and live asset verification.
+https://hazelah.me/sanctuary-forge/ (verified after the GitHub Pages workflow completed successfully).

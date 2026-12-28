@@ -23,13 +23,13 @@
 - [x] `npm run lint` — passed
 - [x] `npm test` — 9 passed
 - [x] `npm run build` — passed
-- [ ] 320px/mobile and keyboard review
+- [ ] 320px/mobile and keyboard review — not completed in a real browser.
 - [x] Nested path smoke: HTML, JS, CSS, OCR worker, English data all responded; engine invalid states tested
 - [ ] Final product README and source notices
 
 ## M5 — Publish
-- [ ] Confirm repository ownership and remote state.
-- [ ] Push only project files; enable Actions Pages.
-- [ ] Passing workflow deployment.
-- [ ] Verify live HTML, JS, CSS, and OCR assets.
-- [ ] Record repository and live site URLs.
+- [x] Verified owner `richmondgoh8`; repository was absent before creation.
+- [x] Pushed project-only source; Pages uses GitHub Actions.
+- [x] Workflow `52229155476` passed build and deploy.
+- [x] Live HTML, JS, CSS, OCR worker, and language asset returned HTTP 200.
+- [x] Repository: https://github.com/richmondgoh8/sanctuary-forge — Site: https://hazelah.me/sanctuary-forge/
