@@ -70,6 +70,22 @@ try {
     const dpsScreenshot = join(screenshotDir, `${viewport.name}-dps.png`);
     await page.screenshot({ path: dpsScreenshot, fullPage: true });
     console.log(`${viewport.name} Total DPS: captured screenshot ${dpsScreenshot}`);
+    if (viewport.name === 'mobile') {
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => { throw new Error('clipboard read blocked'); }, readText: async () => { throw new Error('clipboard read blocked'); } } }));
+      await page.getByRole('button', { name: /Paste image or text/ }).click();
+      await page.getByLabel('Paste item image or text').waitFor();
+      await page.getByRole('status').filter({ hasText: 'Clipboard access was blocked or empty' }).waitFor();
+      const imageData = await page.evaluate(() => {
+        const canvas = document.createElement('canvas'); canvas.width = 700; canvas.height = 180;
+        const context = canvas.getContext('2d'); if (!context) throw new Error('Canvas is unavailable');
+        context.fillStyle = 'white'; context.fillRect(0, 0, canvas.width, canvas.height); context.fillStyle = 'black'; context.font = '36px sans-serif';
+        context.fillText('100 Strength', 20, 65); context.fillText('10% Critical Strike Damage', 20, 125); return canvas.toDataURL('image/png');
+      });
+      await page.getByLabel('Choose image').setInputFiles({ name: 'phone-item.png', mimeType: 'image/png', buffer: Buffer.from(imageData.split(',')[1], 'base64') });
+      await page.getByRole('status').filter({ hasText: 'Image text extracted' }).waitFor({ timeout: 90000 });
+      await page.getByText('Suggested Strength').waitFor();
+      console.log('mobile clipboard fallback: PASS; blocked clipboard shows tappable paste field and photo chooser OCRs an image');
+    }
     await page.getByRole('button', { name: 'Upgrade', exact: true }).click();
     if (viewport.name === 'desktop') {
       await page.evaluate(async () => {
