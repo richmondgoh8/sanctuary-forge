@@ -131,8 +131,12 @@ try {
       if (await page.locator('.dps-item-card.is-equipped').count() !== 1) throw new Error('Expected one equipped item');
       const winner = await page.locator('.dps-winner').innerText();
       if (!winner.includes('Equipment 2 is the better pick')) throw new Error(`unexpected equipment winner: ${winner}`);
+      await page.getByRole('button', { name: 'Remove Equipment 2' }).click();
+      if (await page.locator('.dps-item-card').count() !== 1 || await page.locator('.dps-item-card.is-equipped').count() !== 1) throw new Error('Removing a comparison item should keep the equipped item selected');
+      await page.getByRole('button', { name: 'Remove Equipment 1' }).click();
+      if (await page.locator('.dps-item-card').count() !== 0 || await page.locator('.dps-winner').count() !== 0) throw new Error('Removing the equipped item should clear the equipment comparison');
       if (await page.getByRole('button', { name: 'Apply', exact: true }).count() || await page.getByRole('button', { name: /Confirm stats/ }).count()) throw new Error('DPS should not ask for approval or apply clicks');
-      console.log(`DPS equipment flow: PASS; auto-named equipment, new card per paste, extracted stats, winner: ${winner.replaceAll('\n', ' ')}`);
+      console.log(`DPS equipment flow: PASS; auto-named equipment, new card per paste, remove actions, extracted stats, winner: ${winner.replaceAll('\n', ' ')}`);
     }
 
     console.log(`${viewport.name} DPS: screenshot ${initialDpsShot}`);
