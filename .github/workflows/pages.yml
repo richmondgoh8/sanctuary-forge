@@ -22,7 +22,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Verify nested Pages assets
-        run: test -s dist/index.html && grep -q '/sanctuary-forge/assets/' dist/index.html && test -s dist/manifest.webmanifest && test -s dist/sw.js && test -s dist/icons/forge-192.png && test -s dist/icons/forge-512.png && test -s dist/ocr/worker.min.js && test -s dist/tessdata/eng/eng.traineddata.gz
+        run: test -s dist/index.html && grep -q '/sanctuary-forge/assets/' dist/index.html && test -s dist/manifest.webmanifest && test -s dist/sitemap.xml && test -s dist/og-image.png && test -s dist/sw.js && test -s dist/icons/forge-192.png && test -s dist/icons/forge-512.png && test -s dist/ocr/worker.min.js && test -s dist/tessdata/eng/eng.traineddata.gz
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

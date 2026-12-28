@@ -68,15 +68,39 @@ export function parseTooltip(text: string): Proposal[] {
   return proposals.filter(item => item.field !== null && !['weaponDamage','weaponSpeed','attackSpeedBonus','ramaladniRoll','closeDamage','eliteDamage','healthyDamage','fortifiedDamage','berserkingDamage','furyRegen','furyGeneration','furyOnKill'].includes(item.field));
 }
 
+const KNOWN_ITEM_NAMES = ["Ramaladni's Magnum Opus"];
+const RARITY_LINE = /^(?:ancestral|sacred|unique|legendary|rare|magic|common|mythic)(?:\s+(?:ancestral|sacred|unique|legendary|rare|magic|common|mythic|sword|axe|mace|gloves|helm|chest armor|pants|boots|ring|amulet|dagger|polearm|two-handed|one-handed|weapon|bow|crossbow|staff|wand|focus|shield|totem|scythe|[a-z]{1,2}))*$/i;
+function editDistance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) { let prev = row[0]!; row[0] = i; for (let j = 1; j <= b.length; j += 1) { const tmp = row[j]!; row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = tmp; } }
+  return row[b.length]!;
+}
+// Unique item titles use ornamental glyphs that OCR reads as symbols or stray characters.
+function cleanNameLine(line: string): string {
+  const tokens = line.split(' ');
+  // Only these glyph characters at the start of a word stand in for the ornate title "O" that OCR reads as symbols.
+  const fixed = tokens.map(token => /^[@\u00ae\u00a9\u2295\u2299\u00b0]+(?=\p{L}{2,})/u.test(token) ? token.replace(/^[@\u00ae\u00a9\u2295\u2299\u00b0]+/u, 'O') : token);
+  return fixed.filter(token => /[\p{L}\p{N}]/u.test(token)).join(' ');
+}
+function titleCase(name: string): string {
+  if (name !== name.toUpperCase()) return name;
+  return name.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_m, sep: string, ch: string) => sep + ch.toUpperCase()).replace(/(?<!^)\b(Of|The|And|To|In)\b/g, w => w.toLowerCase()).replace(/'S\b/g, "'s");
+}
 export function extractItemName(text: string): string | null {
   const lines = text.split(/\r?\n/).map(line => line.replace(/[•·◇◆✦✧]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const ignored = /^(?:ancestral|sacred|unique|legendary|rare|magic|common|mythic|normal|ancestral unique|ancestral legendary|unique|legendary|rare|magic|common|mythic)(?:\s+(?:unique|legendary|sword|axe|mace|gloves|helm|chest armor|pants|boots|ring|amulet|dagger|polearm|two-handed|one-handed|weapon))*$/i;
   const name: string[] = [];
   for (const line of lines.slice(0, 5)) {
-    if (/item power|damage per second|damage per hit|attacks? per second|empty socket/i.test(line) || ignored.test(line) || proposal(line).field !== null) break;
+    if (/item power|damage per second|damage per hit|attacks? per second|empty socket/i.test(line) || RARITY_LINE.test(line) || proposal(line).field !== null) break;
     if (/^\d[\d,]*\s/.test(line) || line.length > 48) break;
-    name.push(line);
+    const cleaned = cleanNameLine(line);
+    if (cleaned) name.push(cleaned);
   }
-  const result = name.join(' ').replace(/\s+/g, ' ').trim();
-  return result && result.length <= 72 ? result : null;
+  // Drop trailing one-character OCR debris such as "7" or "I" left from the tooltip ornament.
+  const words = name.join(' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  while (words.length > 1 && words[words.length - 1]!.length === 1) words.pop();
+  const result = words.join(' ');
+  if (!result || result.length > 72) return null;
+  const key = result.toLowerCase();
+  const known = KNOWN_ITEM_NAMES.find(item => editDistance(key, item.toLowerCase()) <= Math.max(2, Math.round(item.length * 0.12)));
+  return known ?? titleCase(result);
 }

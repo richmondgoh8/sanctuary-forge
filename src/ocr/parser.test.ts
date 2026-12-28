@@ -64,6 +64,16 @@ describe('item tooltip parser',()=>{
       'Ancestral Unique Sword',
       '900 Item Power',
       '1,879 Damage Per Second',
-    ].join('\n'))).toBe("RAMALADNI'S MAGNUM OPUS");
+    ].join('\n'))).toBe("Ramaladni's Magnum Opus");
+  });
+  it('cleans noisy OCR in the item name: stray glyphs, ornament O, rarity line with trailing noise',()=>{
+    const ocr=["RAMALADNI'S MAGNUM 7",'@®PUS /','Ancestral Unique Sword iV','900 Item Power','CR (©','1,879 Damage Per Second'].join('\n');
+    expect(extractItemName(ocr)).toBe("Ramaladni's Magnum Opus");
+    expect(extractItemName(['Harlequin Crest','Ancestral Unique Helm iV','925 Item Power'].join('\n'))).toBe('Harlequin Crest');
+    expect(extractItemName(['Gloves of the Mauler','Sacred Rare Gloves','800 Item Power'].join('\n'))).toBe('Gloves of the Mauler');
+  });
+  it('keeps punctuation and titles that start with a rarity word',()=>{
+    expect(extractItemName(['"Fury" Gloves','Sacred Rare Gloves','800 Item Power'].join('\n'))).toBe('"Fury" Gloves');
+    expect(extractItemName(['Magic Mirror','Ancestral Unique Ring','900 Item Power'].join('\n'))).toBe('Magic Mirror');
   });
 });

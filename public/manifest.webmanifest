@@ -2,7 +2,7 @@
   "id": "/sanctuary-forge/",
   "name": "Sanctuary Forge — Whirlwind Gear Comparator",
   "short_name": "Sanctuary Forge",
-  "description": "Compare Diablo IV Whirlwind gear and measured DPS.",
+  "description": "Diablo 4 Whirlwind Barbarian calculator: core skill rank vs Maximum Resource, and gear DPS.",
   "start_url": "/sanctuary-forge/",
   "scope": "/sanctuary-forge/",
   "display": "standalone",

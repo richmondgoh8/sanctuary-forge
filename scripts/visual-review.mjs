@@ -38,7 +38,7 @@ try {
     if (await page.locator('.dps-item-card').count() !== 0) throw new Error(`${viewport.name}: Upgrade should open without equipment cards`);
     if (await page.getByRole('button', { name: /Paste equipment|Add another item|Set equipped/ }).count() !== 0) throw new Error(`${viewport.name}: Upgrade should contain numeric inputs only`);
     if (await page.getByRole('checkbox').count() !== 0) throw new Error(`${viewport.name}: Upgrade should have no checkbox controls`);
-    if (await page.getByLabel('Current Whirlwind rank').inputValue() !== '10' || await page.getByLabel('Maximum Resource', { exact: true }).inputValue() !== '200') throw new Error(`${viewport.name}: Upgrade midgame defaults are not populated`);
+    if (await page.getByLabel('Current Whirlwind rank').inputValue() !== '15' || await page.getByLabel('Maximum Resource', { exact: true }).inputValue() !== '250') throw new Error(`${viewport.name}: Upgrade midgame defaults are not populated`);
     if (await page.locator('.utility-details').count() !== 0) throw new Error(`${viewport.name}: More tools and assumptions should be removed`);
     if (await page.getByText('Current Fury', { exact: true }).count() !== 0) throw new Error(`${viewport.name}: Current Fury should not be shown`);
     const upgradeShot = join(screenshotDir, `${viewport.name}-upgrade.png`);
@@ -73,14 +73,15 @@ try {
       console.log(`S24 Ultra: PWA manifest, service worker, offline reload passed at ${viewport.width}x${viewport.height} DPR 3`);
     }
 
-    await page.getByRole('button', { name: 'DPS', exact: true }).click();
+    await page.getByRole('tab', { name: 'DPS', exact: true }).click();
     const dpsPanel = page.locator('.dps-build');
     const initialDpsShot = join(screenshotDir, `${viewport.name}-dps.png`);
     await page.screenshot({ path: initialDpsShot, fullPage: true });
+    if (!(await page.locator('.build-details[open]').count())) await page.locator('.build-details > summary').click();
     const defaultBaseDamage = await dpsPanel.getByLabel('Bludgeoning weapon damage').inputValue();
     const defaultStrength = await dpsPanel.getByLabel('Strength').inputValue();
     const defaultCoefficient = await dpsPanel.getByRole('spinbutton', { name: /Rank 1 Whirlwind damage/ }).inputValue();
-    if (defaultBaseDamage !== '1500' || defaultStrength !== '1500' || defaultCoefficient !== '72') throw new Error(`${viewport.name}: midgame example defaults are not populated`);
+    if (defaultBaseDamage !== '1700' || defaultStrength !== '1800' || defaultCoefficient !== '72') throw new Error(`${viewport.name}: midgame example defaults are not populated`);
     if (!(await dpsPanel.getByText('≈ 2.5 Whirlwind hits/sec', { exact: true }).count())) throw new Error(`${viewport.name}: simulated average is missing`);
     if (await page.getByRole('checkbox').count() || await dpsPanel.getByLabel('Weapon speed').count() || await dpsPanel.getByLabel('Attack Speed bonus').count() || await dpsPanel.getByLabel('Observed Whirlwind hits per second').count()) throw new Error(`${viewport.name}: removed speed/condition controls are visible`);
     const dpsDimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
@@ -127,10 +128,14 @@ try {
       await page.getByRole('button', { name: 'Paste equipment' }).click();
       await page.getByRole('status').filter({ hasText: 'Added 1 relevant stat' }).waitFor();
       if (await page.locator('.dps-item-card').count() !== 2) throw new Error('Each paste should create a new equipment card');
-      await page.getByRole('button', { name: 'Set equipped' }).first().click();
-      if (await page.locator('.dps-item-card.is-equipped').count() !== 1) throw new Error('Expected one equipped item');
+      if (await page.locator('.dps-item-card.is-equipped').count() !== 1) throw new Error('First pasted item should be equipped automatically');
       const winner = await page.locator('.dps-winner').innerText();
       if (!winner.includes('Equipment 2 is the better pick')) throw new Error(`unexpected equipment winner: ${winner}`);
+      await page.getByRole('button', { name: 'Set equipped' }).click();
+      if (!(await page.locator('.dps-winner').innerText()).includes('Equipment 2 stays equipped')) throw new Error('Setting Equipment 2 equipped should keep it as the pick');
+      await page.getByRole('button', { name: 'Remove Equipment 2' }).click();
+      await page.getByRole('button', { name: 'Undo' }).click();
+      if (await page.locator('.dps-item-card').count() !== 2) throw new Error('Undo should restore removed equipment');
       await page.getByRole('button', { name: 'Remove Equipment 2' }).click();
       if (await page.locator('.dps-item-card').count() !== 1 || await page.locator('.dps-item-card.is-equipped').count() !== 1) throw new Error('Removing a comparison item should keep the equipped item selected');
       await page.getByRole('button', { name: 'Remove Equipment 1' }).click();

@@ -11,7 +11,7 @@ Ramaladni roll is entered in the build once. Equipment screenshots never overwri
 
 ## Starter example and simulated rate
 
-The initial build is an illustrative midgame example, not a verified build snapshot: Whirlwind rank 10; rank-one tooltip coefficient 72%; Strength 1,500; critical chance 45%; Vulnerable uptime 50%; all damage 100%; critical damage 100%; Vulnerable damage 50%; Maximum Resource 200; bludgeoning weapon damage 1,500; Ramaladni roll 0%; with a Ramaladni roll of 0%. All visible fields are editable. The example follows current starter build stat priorities but the guide does not prescribe these exact totals.
+The initial build is an illustrative midgame example, not a verified build snapshot: Whirlwind rank 15; rank-one tooltip coefficient 72%; Strength 1,800; critical chance 50%; Vulnerable uptime 50%; all damage 150%; critical damage 120%; Vulnerable damage 60%; damage with Physical 20%; Maximum Resource 250; bludgeoning weapon damage 1,700; Ramaladni roll 0.4% (inside the 0.35–0.50% reference range). All visible fields are editable. The example follows current starter build stat priorities but the guide does not prescribe these exact totals.
 
 DPS uses a fixed **2.5 hits per second** simulated average for every equipment entry. This is a historical community estimate for a two-handed mace setup, not current-patch frame calibration. It makes the page usable without requiring speed inputs; do not interpret differences caused by actual weapon or attack-speed breakpoints as modeled.
 
