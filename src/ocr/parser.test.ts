@@ -55,8 +55,8 @@ describe('item tooltip parser',()=>{
     ].join('\n'));
     const recognized=proposals.filter(p=>p.field).map(p=>[p.field,p.value]);
     expect(recognized).toEqual([
-      ['weaponDamage',1708],['weaponSpeed',1.1],['strength',162],['maxFury',25],['critGearPool',31],['ramaladniRoll',0.45],
+      ['strength',162],['maxFury',25],['critGearPool',31],['ramaladniRoll',0.45],
     ]);
-    expect(proposals.some(p=>p.line.includes('+138 Weapon Damage'))).toBe(false);
+    expect(proposals.some(p=>p.line.includes('Damage per Hit')||p.line.includes('Attacks per Second')||p.line.includes('+138 Weapon Damage'))).toBe(false);
   });
 });
