@@ -5,12 +5,12 @@ Sanctuary Forge compares Diablo IV Barbarian Whirlwind gear against your current
 ## Features
 
 - One item by default, with optional additional item cards
-- Upgrade tab compares Whirlwind ranks versus Maximum Fury
+- Upgrade tab compares Whirlwind ranks versus Maximum Resource
 - Total DPS from a user-measured Whirlwind hits-per-second rate
 - Provisional and measured Whirlwind rank comparisons
-- Explicit candidate affix gains/losses, Fury scenario, and weapon ratio
+- Automatic equipment affix comparison, Fury scenarios, and weapon ratios
 - Marginal rank chart and entered-hit survival sandbox
-- Local tooltip text review and screenshot OCR
+- Local tooltip text and image OCR with editable recognized affixes
 - Validated browser storage and versioned share links
 
 ## Development
@@ -29,7 +29,7 @@ npm run build
 npm run preview
 ```
 
-`npm run visual:review` opens the local app in Chromium at desktop, 320px, and 412px widths. It checks browser errors, horizontal overflow, clipboard-image OCR, equipped-item switching, PWA manifest/service-worker behavior, and offline reload; screenshots are saved under `/tmp`.
+`npm run visual:review` opens the local app in Chromium at desktop, 320px, and 412px widths. It checks browser errors, horizontal overflow, clipboard text and image OCR, equipment naming and switching, PWA manifest/service-worker behavior, and offline reload; screenshots are saved under `/tmp`.
 
 `make run` stops any process using port 5173, then starts a fresh Vite dev server there. Override the port with `make run PORT=5174`.
 

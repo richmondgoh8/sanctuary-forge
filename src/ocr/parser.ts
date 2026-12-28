@@ -65,5 +65,18 @@ export function parseTooltip(text: string): Proposal[] {
   const joined = lines.join(' ').replace(/\s+/g, ' ');
   const ramaladni = joined.match(/skills deal\s*([\d,.]+)\s*%.*?increased damage per point of fury/i);
   if (ramaladni) proposals.push({ line: lines.filter(line => /skills deal|increased damage per point of fury|you have, but|fury drains per second|second while in combat/i.test(line)).join(' '), field: 'ramaladniRoll', value: numberFrom(ramaladni[1]!), unit: 'percentage points per Fury', approved: false });
-  return proposals.filter(item => item.field !== null && item.field !== 'weaponDamage' && item.field !== 'weaponSpeed');
+  return proposals.filter(item => item.field !== null && item.field !== 'weaponDamage' && item.field !== 'weaponSpeed' && item.field !== 'ramaladniRoll');
+}
+
+export function extractItemName(text: string): string | null {
+  const lines = text.split(/\r?\n/).map(line => line.replace(/[•·◇◆✦✧]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const ignored = /^(?:ancestral|sacred|unique|legendary|rare|magic|common|mythic|normal|ancestral unique|ancestral legendary|unique|legendary|rare|magic|common|mythic)(?:\s+(?:unique|legendary|sword|axe|mace|gloves|helm|chest armor|pants|boots|ring|amulet|dagger|polearm|two-handed|one-handed|weapon))*$/i;
+  const name: string[] = [];
+  for (const line of lines.slice(0, 5)) {
+    if (/item power|damage per second|damage per hit|attacks? per second|empty socket/i.test(line) || ignored.test(line) || proposal(line).field !== null) break;
+    if (/^\d[\d,]*\s/.test(line) || line.length > 48) break;
+    name.push(line);
+  }
+  const result = name.join(' ').replace(/\s+/g, ' ').trim();
+  return result && result.length <= 72 ? result : null;
 }

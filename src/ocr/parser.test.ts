@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTooltip } from './parser';
+import { extractItemName, parseTooltip } from './parser';
 
 describe('item tooltip parser',()=>{
   it('recognizes core, conditional, speed, Fury and rank affixes in pasted tooltip lines',()=>{
@@ -55,8 +55,15 @@ describe('item tooltip parser',()=>{
     ].join('\n'));
     const recognized=proposals.filter(p=>p.field).map(p=>[p.field,p.value]);
     expect(recognized).toEqual([
-      ['strength',162],['maxFury',25],['critGearPool',31],['ramaladniRoll',0.45],
+      ['strength',162],['maxFury',25],['critGearPool',31],
     ]);
     expect(proposals.some(p=>p.line.includes('Damage per Hit')||p.line.includes('Attacks per Second')||p.line.includes('+138 Weapon Damage'))).toBe(false);
+    expect(extractItemName([
+      "RAMALADNI'S MAGNUM",
+      'OPUS',
+      'Ancestral Unique Sword',
+      '900 Item Power',
+      '1,879 Damage Per Second',
+    ].join('\n'))).toBe("RAMALADNI'S MAGNUM OPUS");
   });
 });
