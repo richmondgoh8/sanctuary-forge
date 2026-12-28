@@ -82,7 +82,7 @@ try {
         context.fillText('100 Strength', 20, 65); context.fillText('10% Critical Strike Damage', 20, 125); return canvas.toDataURL('image/png');
       });
       await page.getByLabel('Choose image').setInputFiles({ name: 'phone-item.png', mimeType: 'image/png', buffer: Buffer.from(imageData.split(',')[1], 'base64') });
-      await page.getByRole('status').filter({ hasText: 'Image text extracted' }).waitFor({ timeout: 90000 });
+      await page.getByRole('status').filter({ hasText: 'Relevant stats found' }).waitFor({ timeout: 90000 });
       await page.getByText('Suggested Strength').waitFor();
       console.log('mobile clipboard fallback: PASS; blocked clipboard shows tappable paste field and photo chooser OCRs an image');
     }
@@ -105,7 +105,7 @@ try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       });
       await page.getByRole('button', { name: /Paste image or text/ }).click();
-      await page.getByRole('status').filter({ hasText: 'Image text extracted' }).waitFor({ timeout: 90000 });
+      await page.getByRole('status').filter({ hasText: 'Relevant stats found' }).waitFor({ timeout: 90000 });
       await page.getByText('Suggested Strength').waitFor();
       await page.getByRole('checkbox').nth(0).check();
       await page.getByRole('button', { name: 'Apply', exact: true }).nth(0).click();

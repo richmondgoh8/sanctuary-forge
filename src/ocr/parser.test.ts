@@ -23,16 +23,15 @@ describe('item tooltip parser',()=>{
       'Unknown tooltip line',
     ].join('\n'));
     expect(proposals.map(p=>p.field)).toEqual([
-      'strength','critChance','critAdditive','vulnerableAdditive','closeDamage','eliteDamage','healthyDamage','fortifiedDamage','berserkingDamage','physicalBonus','attackSpeedBonus','maxFury','rank','furyRegen','furyGeneration','furyOnKill',null,
+      'strength','critChance','critAdditive','vulnerableAdditive','closeDamage','eliteDamage','healthyDamage','fortifiedDamage','berserkingDamage','physicalBonus','attackSpeedBonus','maxFury','rank','furyRegen','furyGeneration','furyOnKill',
     ]);
     expect(proposals.slice(0,3).map(p=>p.value)).toEqual([120,4,15]);
     expect(proposals.every(p=>!p.approved)).toBe(true);
   });
-  it('recognizes label-first tooltip formatting and preserves unknown lines',()=>{
+  it('recognizes label-first stats and hides lines outside supported affixes',()=>{
     const proposals=parseTooltip('Critical Strike Chance +5.5%\nDamage vs. Close +12%\nStrength +100\nRanks to Whirlwind +3\nMaximum Fury +20\nNot a known affix');
-    expect(proposals.map(p=>p.field)).toEqual(['critChance','closeDamage','strength','rank','maxFury',null]);
+    expect(proposals.map(p=>p.field)).toEqual(['critChance','closeDamage','strength','rank','maxFury']);
     expect(proposals[0].value).toBe(5.5);
-    expect(proposals[5].line).toBe('Not a known affix');
   });
   it('reads the full Ramaladni tooltip OCR, including wrapped power and weapon values',()=>{
     const proposals=parseTooltip([
@@ -58,6 +57,6 @@ describe('item tooltip parser',()=>{
     expect(recognized).toEqual([
       ['weaponDamage',1708],['weaponSpeed',1.1],['strength',162],['maxFury',25],['critGearPool',31],['ramaladniRoll',0.45],
     ]);
-    expect(proposals.find(p=>p.line.includes('+138 Weapon Damage'))?.unit).toBe('included in damage-per-hit range');
+    expect(proposals.some(p=>p.line.includes('+138 Weapon Damage'))).toBe(false);
   });
 });
