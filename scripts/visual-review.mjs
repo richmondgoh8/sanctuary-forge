@@ -38,6 +38,8 @@ try {
     if (await page.locator('.dps-item-card').count() !== 0) throw new Error(`${viewport.name}: Upgrade should open without equipment cards`);
     if (await page.getByRole('button', { name: /Paste equipment|Add another item|Set equipped/ }).count() !== 0) throw new Error(`${viewport.name}: Upgrade should contain numeric inputs only`);
     if (await page.getByRole('checkbox').count() !== 0) throw new Error(`${viewport.name}: Upgrade should have no checkbox controls`);
+    if (await page.getByLabel('Current Whirlwind rank').inputValue() !== '10' || await page.getByLabel('Maximum Resource', { exact: true }).inputValue() !== '200') throw new Error(`${viewport.name}: Upgrade midgame defaults are not populated`);
+    if (await page.locator('.utility-details').count() !== 0) throw new Error(`${viewport.name}: More tools and assumptions should be removed`);
     if (await page.getByText('Current Fury', { exact: true }).count() !== 0) throw new Error(`${viewport.name}: Current Fury should not be shown`);
     const upgradeShot = join(screenshotDir, `${viewport.name}-upgrade.png`);
     await page.screenshot({ path: upgradeShot, fullPage: true });
@@ -72,7 +74,15 @@ try {
     }
 
     await page.getByRole('button', { name: 'DPS', exact: true }).click();
-    const dpsPanel = page.locator('.dps-panel');
+    const dpsPanel = page.locator('.dps-build');
+    const initialDpsShot = join(screenshotDir, `${viewport.name}-dps.png`);
+    await page.screenshot({ path: initialDpsShot, fullPage: true });
+    const defaultBaseDamage = await dpsPanel.getByLabel('Bludgeoning weapon damage').inputValue();
+    const defaultStrength = await dpsPanel.getByLabel('Strength').inputValue();
+    const defaultCoefficient = await dpsPanel.getByRole('spinbutton', { name: /Rank 1 Whirlwind damage/ }).inputValue();
+    if (defaultBaseDamage !== '1500' || defaultStrength !== '1500' || defaultCoefficient !== '72') throw new Error(`${viewport.name}: midgame example defaults are not populated`);
+    if (!(await dpsPanel.getByText('≈ 2.5 Whirlwind hits/sec', { exact: true }).count())) throw new Error(`${viewport.name}: simulated average is missing`);
+    if (await page.getByRole('checkbox').count() || await dpsPanel.getByLabel('Weapon speed').count() || await dpsPanel.getByLabel('Attack Speed bonus').count() || await dpsPanel.getByLabel('Observed Whirlwind hits per second').count()) throw new Error(`${viewport.name}: removed speed/condition controls are visible`);
     const dpsDimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
     if (dpsDimensions.document > dpsDimensions.viewport) throw new Error(`${viewport.name}: DPS tab has horizontal overflow`);
     if (await page.getByText(/gloves/i).count() !== 0) throw new Error(`${viewport.name}: DPS tab should use general equipment labels`);
@@ -101,12 +111,11 @@ try {
       await dpsPanel.getByLabel('Ramaladni roll (0 if unused)').fill('0.65');
       await dpsPanel.getByLabel('Maximum Resource', { exact: true }).fill('533');
       await dpsPanel.getByLabel('Strength').first().fill('100');
-      await dpsPanel.getByLabel('Average weapon damage per hit').fill('400');
+      await dpsPanel.getByLabel('Bludgeoning weapon damage').fill('400');
       await dpsPanel.getByLabel('Critical Strike Damage').first().fill('10');
-      await page.getByText('More damage factors', { exact: true }).click();
-      await dpsPanel.getByLabel('Rank mode').selectOption('measured');
-      await dpsPanel.getByRole('spinbutton', { name: 'Coefficient' }).fill('71');
-      await dpsPanel.getByLabel('Observed Whirlwind hits per second').fill('3.2');
+      await dpsPanel.getByRole('spinbutton', { name: /Rank 1 Whirlwind damage/ }).fill('72');
+      if (await dpsPanel.getByLabel('Weapon speed').count() || await dpsPanel.getByLabel('Attack Speed bonus').count() || await dpsPanel.getByLabel('Observed Whirlwind hits per second').count()) throw new Error('DPS should use a simulated average without weapon/attack speed inputs');
+      if (await dpsPanel.getByText('Rank mode', { exact: true }).count() || await dpsPanel.getByText('Fury sustain stats', { exact: true }).count() || await dpsPanel.getByText('Target conditions', { exact: true }).count()) throw new Error('Removed advanced controls are still visible');
       await page.evaluate(() => navigator.clipboard.writeText('100 Strength\n10% Critical Strike Damage'));
       await page.getByRole('button', { name: 'Paste equipment' }).click();
       await page.getByRole('status').filter({ hasText: 'Added 2 relevant stats' }).waitFor({ timeout: 90000 });
@@ -126,9 +135,7 @@ try {
       console.log(`DPS equipment flow: PASS; auto-named equipment, new card per paste, extracted stats, winner: ${winner.replaceAll('\n', ' ')}`);
     }
 
-    const dpsShot = join(screenshotDir, `${viewport.name}-dps.png`);
-    await page.screenshot({ path: dpsShot, fullPage: true });
-    console.log(`${viewport.name} DPS: screenshot ${dpsShot}`);
+    console.log(`${viewport.name} DPS: screenshot ${initialDpsShot}`);
     if (errors.length) throw new Error(`${viewport.name}: browser errors: ${errors.join('; ')}`);
     await page.close();
     await context.close();

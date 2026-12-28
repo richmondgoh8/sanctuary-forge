@@ -74,7 +74,8 @@ export function compare(baseline: DamageInputs, candidate: Candidate, scenario: 
   const ratio = (cRank / bRank) * (c / b) * weaponRatio;
   if (!positive(b) || !positive(c) || !finite(ratio)) return {status:'invalid',reasons:['Resulting damage index must be finite and positive']};
   const breakdown = { rank: cRank/bRank, strength: (1+cand.strength!/1250)/(1+baseline.strength!/1250), ramaladni: ram(cand,cFury)/ram(baseline,bFury), gearPool:(1+cand.gearPool!/100)/(1+baseline.gearPool!/100), otherGlobal:cand.otherGlobal!/baseline.otherGlobal!, expectation:expectation(cand,scenario)/expectation(baseline,scenario), weapon:weaponRatio };
-  const absoluteHit = cand.coefficient && cand.weaponDamage ? cand.weaponDamage * cand.coefficient/100 * common(cand,cFury) : undefined;
+  const absoluteRankFactor = cand.rankMode === 'provisional' ? rankFactor(cand.rank!, 'provisional') : 1;
+  const absoluteHit = cand.coefficient && cand.weaponDamage && absoluteRankFactor ? cand.weaponDamage * cand.coefficient/100 * absoluteRankFactor * common(cand,cFury) : undefined;
   return {status:'complete',change:100*(ratio-1),index:b*ratio,breakdown,absoluteHit};
 }
 export type SurvivalInput = { hit:number|null; armorDR:number|null; resistanceDR:number|null; reductions:(number|null)[]; maxLife:number|null; life:number|null; barrier:number|null; scalar:number|null; damageType:string };

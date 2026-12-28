@@ -65,7 +65,7 @@ export function parseTooltip(text: string): Proposal[] {
   const joined = lines.join(' ').replace(/\s+/g, ' ');
   const ramaladni = joined.match(/skills deal\s*([\d,.]+)\s*%.*?increased damage per point of fury/i);
   if (ramaladni) proposals.push({ line: lines.filter(line => /skills deal|increased damage per point of fury|you have, but|fury drains per second|second while in combat/i.test(line)).join(' '), field: 'ramaladniRoll', value: numberFrom(ramaladni[1]!), unit: 'percentage points per Fury', approved: false });
-  return proposals.filter(item => item.field !== null && item.field !== 'weaponDamage' && item.field !== 'weaponSpeed' && item.field !== 'ramaladniRoll');
+  return proposals.filter(item => item.field !== null && !['weaponDamage','weaponSpeed','attackSpeedBonus','ramaladniRoll','closeDamage','eliteDamage','healthyDamage','fortifiedDamage','berserkingDamage','furyRegen','furyGeneration','furyOnKill'].includes(item.field));
 }
 
 export function extractItemName(text: string): string | null {

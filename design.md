@@ -1,18 +1,15 @@
 # Design specification
 
-## Layout and visual system
-Use a warm, restrained forge palette: near-black charcoal canvas, raised slate panels, muted bronze borders, readable off-white text, warm gold accent, teal positive/complete, and coral invalid/warning. System sans fonts, tabular numerals for quantities, modest radii and spacing. No game art or copied game UI. Desktop: baseline in left column and candidates in right; explanation, marginal returns, survival, sources below. At narrow widths stack all sections. At 320px every control and result fits without document horizontal scrolling.
+## Upgrade
 
-## Form behavior
-Every input has a persistent label and unit; explain percentage points vs multipliers. Blank required values remain blank. Numeric fields accept deliberate edits without snapping; validate on blur and summarize errors near field and at result. Candidate cards show removed and gained affixes separately and expose reorder/add/remove. Boolean, multiplier, rank mode, and weapon damage changes are explicit replacement controls.
+Show only five numeric rows: current Whirlwind rank, Ramaladni roll, Maximum Resource, extra Whirlwind ranks, and extra Maximum Resource. Place the two percentage results and the winning takeaway beside the inputs on desktop; stack them on narrow screens. Do not show equipment names or paste controls.
 
-## Results and states
-Show signed percentage with two decimals, rank, factor breakdown, and inline assumptions/evidence link. Below 0.01 percentage-point pairwise difference, label tie. Never show NaN/Infinity. Missing applicable fields yield “Incomplete” with exact missing input and no overall winner. Distinguish modeled direct-hit damage from sustained DPS. Full Fury scenario is clearly labeled. Absolute hit estimate only appears with independent coefficient and weapon damage.
+## DPS
 
-Empty: concise setup prompt, no fabricated defaults for required stats. Loading: announce OCR progress. Error: preserve manual fields and show actionable recovery. Invalid: field-level explanation and no winner. Import: preview before save. Storage disabled: keep in memory and explain session-only. Corrupt storage: ignore safely and preserve usable fresh state.
+Use a two-column desktop layout: editable example build on the left and total DPS/equipment comparisons on the right. The example values are populated and labeled as estimates. Show one simulated average hit-rate line, not attack-speed or weapon-speed inputs. Start the equipment list empty with one **Paste equipment** action. Each paste creates an entry, names it from the tooltip title when readable, applies supported affixes, and exposes **Adjust stats** for corrections. The player can mark one entry **Equipped**; show each other entry’s DPS change and the best pick.
 
-## Accessibility
-Use semantic sections/headings, associated labels, descriptive button names, keyboard-reachable reorder controls, visible focus, sufficient contrast, `aria-live` for result status, and textual summaries for charts. Primary touch targets at least 44px. Keyboard checks: Tab through every field/action, reorder candidates, operate chart choices, dismiss/help dialogs, and confirm focus never disappears. Verify at 320px and desktop widths; no chart-only information.
+Do not show rank-mode selection, Fury sustain fields, target-condition toggles, optional damage pools, or a More tools and assumptions section.
 
-## Tooltip review
-Text/image ingestion never changes totals directly. List each original line with suggested field, units, editable proposed value, and per-line approval. Unknown lines remain visible. Mark OCR confidence as a heuristic. Failed or unsupported images keep manual comparison active.
+## Visual and accessibility
+
+Use the existing charcoal and gold palette, readable system type, tabular numeric results, persistent labels, visible focus, and touch targets at least 44px. At 320px and 412px widths, stack sections without horizontal page overflow. OCR progress and results use a live status region. The UI must label both the midgame inputs and simulated hit rate as estimates.
